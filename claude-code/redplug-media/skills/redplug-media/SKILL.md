@@ -16,7 +16,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, image, video, speech, music |
 | Check settings and advice without a job or GPU | `plan_generation(kind, ...)` |
 | Image (Qwen Image 2.1; edit with `reference_job_id`; `speed="fast"` = 8-step Turbo, much quicker but a different picture — only when the user wants speed) | `generate_image` |
-| Video (LTX 2.5 default with sound, or `model="wan2.2"`); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
+| Video (LTX 2.5 default with sound, or `model="wan2.2"`; `model="wan2.2", speed="fast"` = 4-step Lightning, ~6.5 min instead of ~31 but weaker motion); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
 | 16:9 image to 3840x2160 PNG (`variant`: lanczos, ai, illustration) | `export_image` |
 | Narration (Qwen3-TTS: preset voice, `voice_description`, or a registered voice) | `generate_speech`, `list_voices`, `register_voice` |
 | Music and songs (ace-step default, `engine="yue2"` for songs with an editable score) | `generate_music` |
