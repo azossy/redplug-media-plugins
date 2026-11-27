@@ -1,9 +1,18 @@
 {
   "name": "redplug-media",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Image, video, 4K export, narration and music generation on the private Redplug Media MCP server.",
   "author": {
     "name": "Redplug"
   },
-  "homepage": "https://www.redplug.co.kr/plugin-service/"
+  "homepage": "https://www.redplug.co.kr/plugin-service/",
+  "userConfig": {
+    "connection_key": {
+      "type": "string",
+      "title": "Redplug Media connection key",
+      "sensitive": true,
+      "required": true,
+      "description": "Connection key from https://www.redplug.co.kr/plugin-service/#key (anyone can get one, any number of times)."
+    }
+  }
 }

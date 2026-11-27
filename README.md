@@ -3,22 +3,25 @@
 Image, video, 4K export, narration and music generation on the private Redplug Media MCP server.
 개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.
 
-Version 2.2.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
+Version 2.3.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
 Machine-readable setup: https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json
 
-## 1. Connection key
+Get a connection key at https://www.redplug.co.kr/plugin-service/#key (anyone, any number of times).
 
-Get a key at https://www.redplug.co.kr/plugin-service/#key and put it in the environment variable `REDPLUG_MEDIA_KEY`
-(macOS/Linux: `export REDPLUG_MEDIA_KEY=<key>` in ~/.zshrc or ~/.bashrc; Windows: `setx REDPLUG_MEDIA_KEY <key>`). Restart the apps afterwards.
-
-## 2. Claude Code
+## Claude Code
 
 ```bash
 claude plugin marketplace add azossy/redplug-media-plugins
-claude plugin install redplug-media@redplug --scope user
 ```
 
-## 2. Codex (app and CLI)
+Then install from `/plugin` inside Claude Code: it asks for the key and keeps it in the system credential store.
+Includes recipe commands (`/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`,
+`:story`, `:image`, `:video`) and the `media-producer` agent for multi-step productions.
+
+## Codex (app and CLI)
+
+Put the key in the environment variable `REDPLUG_MEDIA_KEY` (macOS/Linux: `export REDPLUG_MEDIA_KEY=<key>` in ~/.zshrc or ~/.bashrc;
+Windows: `setx REDPLUG_MEDIA_KEY <key>`), restart the app, then:
 
 ```bash
 codex plugin marketplace add azossy/redplug-media-plugins
