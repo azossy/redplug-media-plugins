@@ -43,6 +43,8 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`) and th
 
 ## Connection
 
-If the tools are missing or return `MCP-AUTH-*`, the client is not signed in. The user signs in once in the browser:
-Claude Code `/mcp` → redplug-media → Authenticate; Codex `codex mcp login redplug-media`; Gemini CLI `/mcp auth redplug-media`.
+If the tools are missing or return `MCP-AUTH-*`, the connection key is missing or wrong. The plugins read it from the
+environment variable `REDPLUG_MEDIA_KEY`; the user gets a key at https://www.redplug.co.kr/plugin-service/#key (anyone, any
+number of times), sets the variable and restarts the app. Never print the key. Clients that sign in with an account instead
+(Claude Desktop connectors, Gemini CLI): Claude `/mcp` → Authenticate, Gemini CLI `/mcp auth redplug-media`.
 Setup for any client: https://www.redplug.co.kr/plugin-service/

@@ -1,6 +1,6 @@
 {
   "name": "redplug-media",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.",
   "author": {
     "name": "Redplug"

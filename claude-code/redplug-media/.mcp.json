@@ -3,9 +3,8 @@
     "redplug-media": {
       "type": "http",
       "url": "https://ai.redplug.co.kr/v2/mcp",
-      "oauth": {
-        "clientId": "redplug-media-agents",
-        "callbackPort": 33418
+      "headers": {
+        "Authorization": "Bearer ${REDPLUG_MEDIA_KEY:-}"
       }
     }
   }
