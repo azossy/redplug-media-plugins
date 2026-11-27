@@ -3,7 +3,7 @@
 Image, video, 4K export, narration and music generation on the private Redplug Media MCP server.
 개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.
 
-Version 2.1.1. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
+Version 2.2.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
 Machine-readable setup: https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json
 
 ## 1. Connection key

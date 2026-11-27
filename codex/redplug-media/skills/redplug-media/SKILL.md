@@ -1,6 +1,6 @@
 ---
 name: redplug-media
-description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, including YouTube thumbnails, 4K image export, product videos and voice-overs (이미지·영상·나레이션·음악·노래 만들기, 썸네일, 4K 내보내기, 제품 영상, 목소리)."
+description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리)."
 ---
 
 # Redplug Media
@@ -12,24 +12,31 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Need | Tool |
 |---|---|
 | Readiness, kinds, engines | `server_status` |
-| How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, image, video, speech, music |
+| Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog` |
+| How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, image, video, speech, music |
 | Check settings and advice without a job or GPU | `plan_generation(kind, ...)` |
 | Image (Qwen Image 2.1; edit with `reference_job_id`) | `generate_image` |
-| Video (LTX 2.5 default with sound, or `model="wan2.2"`) | `generate_video` |
+| Video (LTX 2.5 default with sound, or `model="wan2.2"`); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
 | 16:9 image to 3840x2160 PNG (`variant`: lanczos, ai, illustration) | `export_image` |
 | Narration (Qwen3-TTS: preset voice, `voice_description`, or a registered voice) | `generate_speech`, `list_voices`, `register_voice` |
 | Music and songs (ace-step default, `engine="yue2"` for songs with an editable score) | `generate_music` |
+| Join clips + narration + background music into one MP4 (trim, cut/fade, ducking) | `compose_video` |
+| Join narration + music into one audio file | `mix_audio` |
+| New version with only some fields changed (new seed unless `keep_seed`) | `remix_job` |
+| Wait until jobs finish (up to 50 s per call) | `wait_for_jobs` |
 | Progress, results, history | `job_status`, `jobs_status`, `get_result`, `list_my_jobs`, `cancel_job` |
 
-Prompt templates (`image`, `video`, `narration`, `song`, `product_video`) and the guides as resources (`guide://redplug-media/<locale>/<kind>`) are also offered.
+Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `shorts`, `music_video`, `podcast_intro`, `slideshow`, `story_video`) and the guides as resources (`guide://redplug-media/<locale>/<kind>`) are also offered.
 
 ## Workflow
 
 1. `server_status` (pass `locale` = the user's language, `ko` or `en`, to every tool).
-2. Read `media_guide` for the kind when the request is not trivial.
+2. Read `media_guide` for the kind when the request is not trivial; for finished pieces follow a recipe in `media_guide(kind="workflow")`.
 3. `plan_generation` and apply its advice to the prompt.
 4. Submit with a new unique `request_id`. Reuse a `request_id` only to resend the identical request after a network failure.
-5. Poll `job_status` every `poll_after_seconds`. Report stage and step counts; step counts are not overall progress.
+5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false), or poll `job_status` every `poll_after_seconds`. Step counts are not overall progress.
+   Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
+   Submit jobs that use different GPUs together (image: GPU 0; speech, music, export: GPU 1; video: both; compose and mix: none).
 6. `get_result` (one call per output index) returns `download_url` and `sha256`. Download in your shell, verify, and tell the user the saved path:
    `curl -fL -o "<file>" "<download_url>" && shasum -a 256 "<file>"`
    Save into the user's project or `~/Downloads/redplug-media/` unless they named a place. Links stay valid until `expires` (90 days); after that call `get_result` again for a fresh one.
