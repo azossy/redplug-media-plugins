@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "redplug-media": {
+      "url": "https://ai.redplug.co.kr/v2/mcp",
+      "oauth": {
+        "client_id": "redplug-media-agents"
+      }
+    }
+  }
+}

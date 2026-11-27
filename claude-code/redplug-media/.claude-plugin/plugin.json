@@ -1,0 +1,9 @@
+{
+  "name": "redplug-media",
+  "version": "2.0.1",
+  "description": "Image, video, 4K export, narration and music generation on the private Redplug Media MCP server.",
+  "author": {
+    "name": "Redplug"
+  },
+  "homepage": "https://www.redplug.co.kr/plugin-service/"
+}

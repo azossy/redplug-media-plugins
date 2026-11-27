@@ -1,0 +1,24 @@
+{
+  "name": "redplug-media",
+  "version": "2.0.1",
+  "description": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.",
+  "author": {
+    "name": "Redplug"
+  },
+  "homepage": "https://www.redplug.co.kr/plugin-service/",
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Redplug Media",
+    "shortDescription": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.",
+    "developerName": "Redplug",
+    "category": "Productivity",
+    "brandColor": "#d1fe17",
+    "defaultPrompt": [
+      "유튜브 썸네일을 만들고 AI 보강 4K 로 저장해줘",
+      "이 제품 사진으로 5초 영상을 만들어줘",
+      "이 대본을 따뜻한 여성 목소리로 읽어줘",
+      "비 오는 밤 느낌의 한국어 발라드를 만들어줘"
+    ]
+  }
+}

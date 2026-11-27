@@ -1,0 +1,20 @@
+{
+  "name": "redplug",
+  "interface": {
+    "displayName": "Redplug Plugins"
+  },
+  "plugins": [
+    {
+      "name": "redplug-media",
+      "source": {
+        "source": "local",
+        "path": "./codex/redplug-media"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
