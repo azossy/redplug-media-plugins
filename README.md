@@ -3,7 +3,7 @@
 Image, video, 4K export, narration, music, subtitles and background removal on the private Redplug Media MCP server.
 개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악·자막 생성과 배경 제거.
 
-Version 2.13.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
+Version 2.14.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
 Machine-readable setup: https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json
 
 Get a connection key at https://www.redplug.co.kr/plugin-service/#key (anyone, any number of times).
