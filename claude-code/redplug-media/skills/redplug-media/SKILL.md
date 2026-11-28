@@ -1,6 +1,6 @@
 ---
 name: redplug-media
-description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs, subtitles, background removal (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리, 자막, 배경 제거, 누끼)."
+description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs, subtitles, background removal, partial edits and outpainting, 4K/smooth video (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리, 자막, 배경 제거, 누끼, 부분 수정, 바깥 넓히기, 영상 4K·부드럽게, 모두 저장)."
 ---
 
 # Redplug Media
@@ -22,6 +22,12 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Music and songs (ace-step default, `engine="yue2"` for songs with an editable score) | `generate_music` |
 | Join clips + narration + background music into one MP4 (trim, cut/fade, ducking) | `compose_video` |
 | Join narration + music into one audio file | `mix_audio` |
+| Repaint only part of an image (`box_area` [x0,y0,x1,y1], or `mask_job_id` of a cutout + `part` background/subject); outside stays pixel for pixel | `retouch_image` |
+| Extend an image to a new size (landscape → portrait, banners); the original stays | `expand_image` |
+| Video to 4K (Real-ESRGAN) and/or smoother frame rate 24-60 fps (RIFE 4.26), sound kept, up to 60 s | `enhance_video` |
+| Many results as one zip with a manifest (the card's "Save all" does the same) | `bundle_results` |
+| Keep favourites (`show_results(pinned=true)` finds them); files are never deleted, `get_result` renews links | `pin_results` |
+| Storyboard card of a multi-step production: call once right after submitting, it fills in by itself | `show_project` |
 | Background removal of a finished image or 4K export (BiRefNet): transparent PNG or `background="#RRGGBB"`, `crop`, plus a mask; pass the result as `reference_job_id` to put the product in a new scene | `remove_background` |
 | Subtitles for a finished video or audio (Whisper large-v3): SRT, VTT and, for videos, an MP4 with them burned in (`burn_in`, `style` auto/standard/box/shorts). Uses the source's own script (speech text, compose/mix narration, lyrics) for exact spelling; call it on the final `compose_video` result | `make_subtitles` |
 | New version with only some fields changed (new seed unless `keep_seed`) | `remix_job` |
@@ -50,6 +56,8 @@ In clients with MCP Apps the generation, compose, mix, export and remix tools op
 the result large; the user can view it full screen, save it (the client asks where), play audio and press "Use this".
 The card has no cancel, remix or 4K buttons: do those with the tools when asked. Read `media_guide(kind="overview", topic="studio")`.
 - Show or offer choices with `show_results` (after making options, when asked "show me / which is better", at the end of a production). Every call adds a card, so never call it to check progress.
+- For a multi-step production call `show_project(title, sections)` once right after submitting the jobs; the storyboard fills in by itself. Call it again only when you add sections (e.g. the final compose).
+- Gallery and storyboard cards have "Save all" (one zip). Pinned results show a pin mark.
 - A user message containing `(job_id: <id>, index: <n>)` (e.g. `이걸로 할게요: … (job_id: …, index: 0)` or `Let's go with this one: …`) is a pick from the card: continue with that result, or ask what to do next; never regenerate it.
 
 ## Rules
