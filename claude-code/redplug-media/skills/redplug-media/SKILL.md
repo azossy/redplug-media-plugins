@@ -14,16 +14,17 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Readiness, kinds, engines | `server_status` |
 | Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog` |
 | How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, subtitle, cutout, image, video, speech, music |
-| Check settings and advice without a job or GPU (generate kinds with their fields; compose, mix, subtitle, cutout, bundle, retouch, expand, enhance with the tool's arguments in `request`) | `plan_generation(kind, ...)` |
+| Check settings and advice without a job or GPU (generate kinds with their fields; compose, mix, subtitle, cutout, bundle, retouch, expand, enhance, export with the tool's arguments in `request`) | `plan_generation(kind, ...)` |
+| A file from the user's computer (photo, video, recording) as a job id: get an address, send it with `curl -fsS -T "<path>" "<upload.url>"` | `upload_file` |
 | Image (Qwen Image 2.1; edit with `reference_job_id`; `speed="fast"` = 8-step Turbo, much quicker but a different picture — only when the user wants speed) | `generate_image` |
-| Video (LTX 2.5 default with sound, or `model="wan2.2"`; `model="wan2.2", speed="fast"` = 4-step Lightning, ~6.5 min instead of ~31 but weaker motion); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
+| Video (LTX 2.5 default with sound, or `model="wan2.2"`, silent and much slower; `model="wan2.2", speed="fast"` = 4-step Lightning with weaker motion; `speed="fast"` alone is refused, never switched to Wan); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
 | 16:9 image to 3840x2160 PNG (`variant`: lanczos, ai, illustration) | `export_image` |
 | Narration (Qwen3-TTS: preset voice, `voice_description`, or a registered voice) | `generate_speech`, `list_voices`, `register_voice` |
 | Music and songs (ace-step default, `engine="yue2"` for songs with an editable score) | `generate_music` |
 | Join clips + narration + background music into one MP4 (trim, cut/fade, ducking) | `compose_video` |
 | Join narration + music into one audio file | `mix_audio` |
 | Repaint only part of an image (`box_area` [x0,y0,x1,y1], or `mask_job_id` of a cutout + `part` background/subject); outside stays pixel for pixel | `retouch_image` |
-| Extend an image to a new size (landscape → portrait, banners); the original stays | `expand_image` |
+| Extend an image to a new size (landscape → portrait, banners); the original stays; `anchor` is where the original sits (`anchor="left"` adds space on the right) | `expand_image` |
 | Video to 4K (Real-ESRGAN) and/or smoother frame rate 24-60 fps (RIFE 4.26), sound kept, up to 60 s | `enhance_video` |
 | Many results as one zip with a manifest (the card's "Save all" does the same) | `bundle_results` |
 | Keep favourites (`show_results(pinned=true)` finds them); files are never deleted, `get_result` renews links | `pin_results` |
@@ -45,6 +46,7 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `short
 4. Submit with a new unique `request_id`. Reuse a `request_id` only to resend the identical request after a network failure.
 5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false), or poll `job_status` every `poll_after_seconds`. Step counts are not overall progress. `job_status` also returns `summary` (engine, speed, size or length, the start of the prompt) and, while running, `estimate.typical_seconds` (median of recent jobs of the same profile, or null): report elapsed time against it, never as a promise.
    Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
+   A file the user gives you is not a job id: upload it first with `upload_file` (`media_guide(kind="workflow", topic="files")`).
    Submit jobs that use different GPUs together (image, retouch, expand: GPU 0; speech, music, export, subtitles, cutout, enhance: GPU 1; video: both; compose, mix and zips: none).
 6. `get_result` (one call per output index) returns `download_url` and `sha256`. Download in your shell, verify, and tell the user the saved path:
    `curl -fL -o "<file>" "<download_url>" && shasum -a 256 "<file>"`
@@ -63,8 +65,9 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 ## Rules
 
 - On failure relay `error.code`, `message` and `guidance`, then stop. Never lower quality, switch models or regenerate automatically; the user decides.
+- An input error (`MCP-REQ-101`) names the `field` and its `guidance` gives the allowed values and the right tool: fix that value and call again; this is not a regeneration.
 - yue2 needs lyrics: on MCP-MUSIC-006 ask the user for the words (or, if they want, draft lyrics and get their approval first). Never invent lyrics and generate without asking.
-- Use LTX (default) for video. Choose Wan 2.2 only when the user asks; it takes 20-55 minutes.
+- Use LTX (default) for video. Choose Wan 2.2 only when the user asks; it takes far longer (see `media_catalog` kinds.video engines for recent run times) and has no sound.
 - Keep `speed` standard unless the user asks for faster results or drafts; say that fast output differs from standard.
 - Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`; hand long productions to the `media-producer` agent.
 - An existing result is reused with `list_my_jobs` + `get_result`, never by generating again.
