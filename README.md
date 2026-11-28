@@ -3,7 +3,7 @@
 Image, video, 4K export, narration, music, subtitles and background removal on the private Redplug Media MCP server.
 개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악·자막 생성과 배경 제거.
 
-Version 2.16.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
+Version 2.16.1. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
 Machine-readable setup: https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json
 
 Get a connection key at https://www.redplug.co.kr/plugin-service/#key (anyone, any number of times) and put it in the environment variable `REDPLUG_MEDIA_KEY`
@@ -29,7 +29,10 @@ codex plugin marketplace add azossy/redplug-media-plugins
 codex plugin add redplug-media@redplug
 ```
 
-Both apps refresh this marketplace from Git, so new versions reach installed plugins.
+Updates: Claude Code takes new versions at startup once auto-update is on for this marketplace (`/plugin` →
+Marketplaces → redplug → Enable auto-update), or now with `claude plugin marketplace update redplug && claude plugin
+update redplug-media@redplug`. Codex does not pick them up by itself: run `codex plugin marketplace upgrade redplug`, then
+restart the app.
 The plugins contain only the server address, the name of the key variable and the usage skill; never put a key here.
 
 This repository is generated from the private Redplug Media source (clients/build.py). Do not edit it by hand.
