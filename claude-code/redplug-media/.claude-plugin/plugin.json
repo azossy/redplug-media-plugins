@@ -1,6 +1,6 @@
 {
   "name": "redplug-media",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "Image, video, 4K export, narration, music, subtitles and background removal on the private Redplug Media MCP server.",
   "author": {
     "name": "Redplug"

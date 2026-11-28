@@ -14,7 +14,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Readiness, kinds, engines | `server_status` |
 | Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog` |
 | How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, subtitle, cutout, image, video, speech, music |
-| Check settings and advice without a job or GPU | `plan_generation(kind, ...)` |
+| Check settings and advice without a job or GPU (generate kinds with their fields; compose, mix, subtitle, cutout, bundle, retouch, expand, enhance with the tool's arguments in `request`) | `plan_generation(kind, ...)` |
 | Image (Qwen Image 2.1; edit with `reference_job_id`; `speed="fast"` = 8-step Turbo, much quicker but a different picture — only when the user wants speed) | `generate_image` |
 | Video (LTX 2.5 default with sound, or `model="wan2.2"`; `model="wan2.2", speed="fast"` = 4-step Lightning, ~6.5 min instead of ~31 but weaker motion); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
 | 16:9 image to 3840x2160 PNG (`variant`: lanczos, ai, illustration) | `export_image` |
@@ -63,6 +63,7 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 ## Rules
 
 - On failure relay `error.code`, `message` and `guidance`, then stop. Never lower quality, switch models or regenerate automatically; the user decides.
+- yue2 needs lyrics: on MCP-MUSIC-006 ask the user for the words (or, if they want, draft lyrics and get their approval first). Never invent lyrics and generate without asking.
 - Use LTX (default) for video. Choose Wan 2.2 only when the user asks; it takes 20-55 minutes.
 - Keep `speed` standard unless the user asks for faster results or drafts; say that fast output differs from standard.
 - Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`; hand long productions to the `media-producer` agent.
