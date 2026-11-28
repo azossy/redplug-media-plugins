@@ -45,14 +45,14 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `short
 4. Submit with a new unique `request_id`. Reuse a `request_id` only to resend the identical request after a network failure.
 5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false), or poll `job_status` every `poll_after_seconds`. Step counts are not overall progress. `job_status` also returns `summary` (engine, speed, size or length, the start of the prompt) and, while running, `estimate.typical_seconds` (median of recent jobs of the same profile, or null): report elapsed time against it, never as a promise.
    Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
-   Submit jobs that use different GPUs together (image: GPU 0; speech, music, export: GPU 1; video: both; compose and mix: none).
+   Submit jobs that use different GPUs together (image, retouch, expand: GPU 0; speech, music, export, subtitles, cutout, enhance: GPU 1; video: both; compose, mix and zips: none).
 6. `get_result` (one call per output index) returns `download_url` and `sha256`. Download in your shell, verify, and tell the user the saved path:
    `curl -fL -o "<file>" "<download_url>" && shasum -a 256 "<file>"`
    Save into the user's project or `~/Downloads/redplug-media/` unless they named a place. Links stay valid until `expires` (90 days); after that call `get_result` again for a fresh one.
 
 ## Studio card (what the user sees)
 
-In clients with MCP Apps the generation, compose, mix, export and remix tools open a card that follows the job and shows
+In clients with MCP Apps the generation, compose, mix, export, remix, subtitle, cutout, retouch, expand, enhance and zip tools open a card that follows the job and shows
 the result large; the user can view it full screen, save it (the client asks where), play audio and press "Use this".
 The card has no cancel, remix or 4K buttons: do those with the tools when asked. Read `media_guide(kind="overview", topic="studio")`.
 - Show or offer choices with `show_results` (after making options, when asked "show me / which is better", at the end of a production). Every call adds a card, so never call it to check progress.
@@ -65,7 +65,7 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 - On failure relay `error.code`, `message` and `guidance`, then stop. Never lower quality, switch models or regenerate automatically; the user decides.
 - Use LTX (default) for video. Choose Wan 2.2 only when the user asks; it takes 20-55 minutes.
 - Keep `speed` standard unless the user asks for faster results or drafts; say that fast output differs from standard.
-- Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`; hand long productions to the `media-producer` agent.
+- Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`; hand long productions to the `media-producer` agent.
 - An existing result is reused with `list_my_jobs` + `get_result`, never by generating again.
 - Voice cloning only for the user's own voice or with the speaker's consent (`register_voice(consent=true)`).
 
