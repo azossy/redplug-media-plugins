@@ -1,7 +1,7 @@
 {
   "name": "redplug-media",
-  "version": "2.8.0",
-  "description": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.",
+  "version": "2.9.0",
+  "description": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악·자막 생성.",
   "author": {
     "name": "Redplug"
   },
@@ -10,7 +10,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Redplug Media",
-    "shortDescription": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악 생성.",
+    "shortDescription": "개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악·자막 생성.",
     "developerName": "Redplug",
     "category": "Productivity",
     "brandColor": "#d1fe17",

@@ -1,6 +1,6 @@
 ---
 name: redplug-media
-description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리)."
+description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs, subtitles (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리, 자막)."
 ---
 
 # Redplug Media
@@ -13,7 +13,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 |---|---|
 | Readiness, kinds, engines | `server_status` |
 | Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog` |
-| How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, image, video, speech, music |
+| How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, subtitle, image, video, speech, music |
 | Check settings and advice without a job or GPU | `plan_generation(kind, ...)` |
 | Image (Qwen Image 2.1; edit with `reference_job_id`; `speed="fast"` = 8-step Turbo, much quicker but a different picture — only when the user wants speed) | `generate_image` |
 | Video (LTX 2.5 default with sound, or `model="wan2.2"`; `model="wan2.2", speed="fast"` = 4-step Lightning, ~6.5 min instead of ~31 but weaker motion); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
@@ -22,6 +22,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Music and songs (ace-step default, `engine="yue2"` for songs with an editable score) | `generate_music` |
 | Join clips + narration + background music into one MP4 (trim, cut/fade, ducking) | `compose_video` |
 | Join narration + music into one audio file | `mix_audio` |
+| Subtitles for a finished video or audio (Whisper large-v3): SRT, VTT and, for videos, an MP4 with them burned in (`burn_in`, `style` auto/standard/box/shorts). Uses the source's own script (speech text, compose/mix narration, lyrics) for exact spelling; call it on the final `compose_video` result | `make_subtitles` |
 | New version with only some fields changed (new seed unless `keep_seed`) | `remix_job` |
 | Wait until jobs finish (up to 50 s per call) | `wait_for_jobs` |
 | Progress, results, history | `job_status`, `jobs_status`, `get_result`, `list_my_jobs`, `cancel_job` |
