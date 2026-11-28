@@ -4,14 +4,14 @@
     "name": "Redplug"
   },
   "metadata": {
-    "description": "Image, video, 4K export, narration, music and subtitle generation on the private Redplug Media MCP server."
+    "description": "Image, video, 4K export, narration, music, subtitles and background removal on the private Redplug Media MCP server."
   },
   "plugins": [
     {
       "name": "redplug-media",
       "source": "./claude-code/redplug-media",
-      "description": "Image, video, 4K export, narration, music and subtitle generation on the private Redplug Media MCP server.",
-      "version": "2.9.0"
+      "description": "Image, video, 4K export, narration, music, subtitles and background removal on the private Redplug Media MCP server.",
+      "version": "2.10.0"
     }
   ]
 }

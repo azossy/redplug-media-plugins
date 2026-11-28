@@ -1,9 +1,9 @@
 # Redplug Media plugins
 
-Image, video, 4K export, narration, music and subtitle generation on the private Redplug Media MCP server.
-개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악·자막 생성.
+Image, video, 4K export, narration, music, subtitles and background removal on the private Redplug Media MCP server.
+개인용 Redplug Media MCP 서버의 이미지·영상·4K 내보내기·나레이션·음악·자막 생성과 배경 제거.
 
-Version 2.9.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
+Version 2.10.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
 Machine-readable setup: https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json
 
 Get a connection key at https://www.redplug.co.kr/plugin-service/#key (anyone, any number of times).
@@ -15,7 +15,7 @@ claude plugin marketplace add azossy/redplug-media-plugins
 ```
 
 Then install from `/plugin` inside Claude Code: it asks for the key and keeps it in the system credential store.
-Includes recipe commands (`/redplug-media:status`, `/redplug-media:image`, `/redplug-media:music-video`, `/redplug-media:podcast`, `/redplug-media:product-video`, `/redplug-media:shorts`, `/redplug-media:slideshow`, `/redplug-media:story`, `/redplug-media:subtitles`, `/redplug-media:video`)
+Includes recipe commands (`/redplug-media:status`, `/redplug-media:cutout`, `/redplug-media:image`, `/redplug-media:music-video`, `/redplug-media:podcast`, `/redplug-media:product-video`, `/redplug-media:shorts`, `/redplug-media:slideshow`, `/redplug-media:story`, `/redplug-media:subtitles`, `/redplug-media:video`)
 and the `media-producer` agent for multi-step productions.
 
 ## Codex (app and CLI)
