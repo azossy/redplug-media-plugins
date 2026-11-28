@@ -34,7 +34,7 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `short
 2. Read `media_guide` for the kind when the request is not trivial; for finished pieces follow a recipe in `media_guide(kind="workflow")`.
 3. `plan_generation` and apply its advice to the prompt.
 4. Submit with a new unique `request_id`. Reuse a `request_id` only to resend the identical request after a network failure.
-5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false), or poll `job_status` every `poll_after_seconds`. Step counts are not overall progress.
+5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false), or poll `job_status` every `poll_after_seconds`. Step counts are not overall progress. `job_status` also returns `summary` (engine, speed, size or length, the start of the prompt) and, while running, `estimate.typical_seconds` (median of recent jobs of the same profile, or null): report elapsed time against it, never as a promise.
    Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
    Submit jobs that use different GPUs together (image: GPU 0; speech, music, export: GPU 1; video: both; compose and mix: none).
 6. `get_result` (one call per output index) returns `download_url` and `sha256`. Download in your shell, verify, and tell the user the saved path:
