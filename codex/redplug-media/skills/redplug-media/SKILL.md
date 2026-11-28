@@ -25,6 +25,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | New version with only some fields changed (new seed unless `keep_seed`) | `remix_job` |
 | Wait until jobs finish (up to 50 s per call) | `wait_for_jobs` |
 | Progress, results, history | `job_status`, `jobs_status`, `get_result`, `list_my_jobs`, `cancel_job` |
+| Show results to the user, let them choose (Studio gallery card) | `show_results(job_ids=[...] or recent, title)` |
 
 Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `shorts`, `music_video`, `podcast_intro`, `slideshow`, `story_video`) and the guides as resources (`guide://redplug-media/<locale>/<kind>`) are also offered.
 
@@ -40,6 +41,14 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `short
 6. `get_result` (one call per output index) returns `download_url` and `sha256`. Download in your shell, verify, and tell the user the saved path:
    `curl -fL -o "<file>" "<download_url>" && shasum -a 256 "<file>"`
    Save into the user's project or `~/Downloads/redplug-media/` unless they named a place. Links stay valid until `expires` (90 days); after that call `get_result` again for a fresh one.
+
+## Studio card (what the user sees)
+
+In clients with MCP Apps the generation, compose, mix, export and remix tools open a card that follows the job and shows
+the result large; the user can view it full screen, save it (the client asks where), play audio and press "Use this".
+The card has no cancel, remix or 4K buttons: do those with the tools when asked. Read `media_guide(kind="overview", topic="studio")`.
+- Show or offer choices with `show_results` (after making options, when asked "show me / which is better", at the end of a production). Every call adds a card, so never call it to check progress.
+- A user message containing `(job_id: <id>, index: <n>)` (e.g. `이걸로 할게요: … (job_id: …, index: 0)` or `Let's go with this one: …`) is a pick from the card: continue with that result, or ask what to do next; never regenerate it.
 
 ## Rules
 
