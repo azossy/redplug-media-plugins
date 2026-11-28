@@ -73,13 +73,13 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 ## Connection
 
 If the tools are missing or return `MCP-AUTH-*`, the connection key is missing or wrong. The plugins read it from the
-environment variable `REDPLUG_MEDIA_KEY` (Claude Code: the plugin's own setting). The user gets a key at
+environment variable `REDPLUG_MEDIA_KEY` (Claude Code, Codex, OpenClaw and Gemini CLI alike). The user gets a key at
 https://www.redplug.co.kr/plugin-service/#key, or you get one yourself with no person involved: check that no key is set
 (`echo "${REDPLUG_MEDIA_KEY:+set}"`), download `connection_key.agent_issue.helper.url` from
 https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json, check its SHA-256 and run `python3 redplug-media-key.py`
 (add `--claude-code` in Claude Code). The key is anonymous (no email, no consent); it is stored without being printed and
 checked once against the server. Use `--email … --agree` only when the user asks for a key tied to their email, after they
-agree to `connection_key.privacy_notice`. Then restart the app if needed. Never print or paste the key.
+agree to `connection_key.privacy_notice`. Then restart the app so it reads the variable (a new Claude Code session from a new terminal, the Codex app, the OpenClaw Gateway, Gemini CLI). Never print or paste the key.
 On a first connection, introduce the service with `media_guide(kind="overview", topic="welcome")`. Clients that sign in with an account instead
-(Claude Desktop connectors, Gemini CLI): Claude `/mcp` → Authenticate, Gemini CLI `/mcp auth redplug-media`.
+(Claude Desktop custom connectors): Claude `/mcp` → Authenticate.
 Setup for any client: https://www.redplug.co.kr/plugin-service/

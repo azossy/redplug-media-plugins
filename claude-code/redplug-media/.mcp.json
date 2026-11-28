@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://ai.redplug.co.kr/v2/mcp",
       "headers": {
-        "Authorization": "Bearer ${user_config.connection_key}"
+        "Authorization": "Bearer ${REDPLUG_MEDIA_KEY:-${user_config.connection_key}}"
       }
     }
   }
