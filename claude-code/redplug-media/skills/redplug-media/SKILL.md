@@ -74,11 +74,12 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 
 If the tools are missing or return `MCP-AUTH-*`, the connection key is missing or wrong. The plugins read it from the
 environment variable `REDPLUG_MEDIA_KEY` (Claude Code: the plugin's own setting). The user gets a key at
-https://www.redplug.co.kr/plugin-service/#key (anyone, any number of times), or you get it for them:
-1. check that no key is set (`echo "${REDPLUG_MEDIA_KEY:+set}"`), 2. ask for their email, 3. show the privacy notice from
-https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json (`connection_key.privacy_notice`) and get a clear yes,
-4. download `connection_key.agent_issue.helper.url`, check its SHA-256, run
-`python3 redplug-media-key.py --email <email> --agree` (add `--claude-code` in Claude Code). It stores the key without
-printing it. Then restart the app. Never print or paste the key, and never invent an email or consent. Clients that sign in with an account instead
+https://www.redplug.co.kr/plugin-service/#key, or you get one yourself with no person involved: check that no key is set
+(`echo "${REDPLUG_MEDIA_KEY:+set}"`), download `connection_key.agent_issue.helper.url` from
+https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json, check its SHA-256 and run `python3 redplug-media-key.py`
+(add `--claude-code` in Claude Code). The key is anonymous (no email, no consent); it is stored without being printed and
+checked once against the server. Use `--email … --agree` only when the user asks for a key tied to their email, after they
+agree to `connection_key.privacy_notice`. Then restart the app if needed. Never print or paste the key.
+On a first connection, introduce the service with `media_guide(kind="overview", topic="welcome")`. Clients that sign in with an account instead
 (Claude Desktop connectors, Gemini CLI): Claude `/mcp` → Authenticate, Gemini CLI `/mcp auth redplug-media`.
 Setup for any client: https://www.redplug.co.kr/plugin-service/
