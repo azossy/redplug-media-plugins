@@ -20,8 +20,8 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Video (LTX 2.5 default with sound, or `model="wan2.2"`, silent and much slower; `model="wan2.2", speed="fast"` = 4-step Lightning with weaker motion; `speed="fast"` alone is refused, never switched to Wan); continue a scene with a video job as `reference_job_id` (`reference_frame` last/first) | `generate_video` |
 | 16:9 image to 3840x2160 PNG (`variant`: lanczos, ai, illustration) | `export_image` |
 | Narration (Qwen3-TTS: preset voice, `voice_description`, or a registered voice) | `generate_speech`, `list_voices`, `register_voice` |
-| Music and songs (ace-step default, `engine="yue2"` for songs with an editable score) | `generate_music` |
-| Join clips + narration + background music into one MP4 (trim, cut/fade, ducking) | `compose_video` |
+| Music and songs (ace-step default, `engine="yue2"` for songs with an editable score; yue2 length follows the lyrics: `plan_generation` gives `song_length`, trim exact lengths in compose/mix) | `generate_music` |
+| Join clips + narration + background music into one MP4 (trim, cut/fade, ducking); `plan_generation(kind="compose", request=…)` first shows `timeline` (final length, held last frame, cut narration, looping music) | `compose_video` |
 | Join narration + music into one audio file | `mix_audio` |
 | Repaint only part of an image (`box_area` [x0,y0,x1,y1], or `mask_job_id` of a cutout + `part` background/subject); outside stays pixel for pixel | `retouch_image` |
 | Extend an image to a new size (landscape → portrait, banners); the original stays; `anchor` is where the original sits (`anchor="left"` adds space on the right) | `expand_image` |
