@@ -35,17 +35,86 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Have a saved singer sing a finished song or an uploaded song: its vocal is converted to the singer's voice (melody and words kept) and put back on its own backing; index 0 the song, 1 the new vocal. Closest voice: make the song first with the singer's `voice` (engine, style, seed) from `list_singers` | `change_singer` |
 | Subtitles for a finished video or audio (Whisper large-v3): SRT, VTT and, for videos, an MP4 with them burned in (`burn_in`, `style` auto/standard/box/shorts). Uses the source's own script (speech text, compose/mix narration, lyrics) for exact spelling; call it on the final `compose_video` result | `make_subtitles` |
 | New version with only some fields changed (new seed unless `keep_seed`) | `remix_job` |
-| Wait until jobs finish (up to 50 s per call) | `wait_for_jobs` |
+| Wait until jobs finish (25 s per call by default, up to 50 s with `timeout_seconds`) | `wait_for_jobs` |
 | Progress, results, history | `job_status`, `jobs_status`, `get_result`, `list_my_jobs`, `cancel_job` |
 | Show results to the user, let them choose (Studio gallery card) | `show_results(job_ids=[...] or recent, title)` |
 
 Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `shorts`, `music_video`, `podcast_intro`, `slideshow`, `story_video`) and the guides as resources (`guide://redplug-media/<locale>/<kind>`) are also offered.
 
+## Which tool for what the user wants
+
+| The user wants | Do this |
+|---|---|
+| A video longer than 15 s (one clip is 4-15 s) | Chain clips: each `generate_video` gets the previous video as `reference_job_id` (`reference_frame="last"`, the default), then `compose_video(clips=[…], transition="cut")` |
+| The same person or product in different scenes | Make their images first, then `generate_video(model="h3", reference_images=[{job_id}…])` per scene |
+| The whole image changed (style, colours, a new setting for the same thing) | `generate_image(reference_job_id=…)` |
+| Only one part changed, the rest pixel for pixel | `retouch_image(box_area=[x0,y0,x1,y1])` (pixels or 0-1 fractions) |
+| A plain-colour or transparent background | `remove_background(background="#FFFFFF")` (transparent by default) |
+| A new scene behind an untouched product | `remove_background` → `retouch_image(mask_job_id=<cutout>, part="background")` |
+| Landscape → portrait, a banner, more room around | `expand_image(width, height, anchor)` |
+| A 4K still | `export_image` (16:9, or within 0.5% of it); other shapes: make them large with `model="h3-image"` (up to 4096 px) |
+| A 4K or smoother video | `enhance_video(upscale="4k", fps=…)` |
+| Korean narration in a voice other than Sohee (the only Korean preset, female; `list_voices` shows `gender`) | `generate_speech(voice_description="A Korean man in his 30s, low calm baritone…", language="ko")` → `register_voice(from_job_id, consent=true)` → `voice=<name>` for every paragraph. Write the description in English: Korean descriptions did not set the gender (`media_guide(kind="speech", topic="design-clone")`) |
+| A song with singing | Lyrics from the user (or a draft they approved) → `generate_music(lyrics=…, instrumental=false)`; background music → `instrumental=true` |
+| A backing track, karaoke, another key | `make_backing(semitones=…)` |
+| Their saved singer on another song | `save_singer` once → `change_singer` |
+| A finished video from clips, narration and music | `compose_video`; audio only: `mix_audio` |
+| Subtitles | `make_subtitles` on the final result (after compose) |
+| Another version with one thing changed | `remix_job(changes={…})` |
+| Work with the user's own file | `upload_file` → `curl -T` → its job id |
+| Everything in one download | `bundle_results` |
+
+## Smallest calls
+
+Every submitting tool also needs a new `request_id`; pass `locale` everywhere. `<image>` and the like are job ids of
+finished results. `plan_generation` checks a call without a job: generate kinds take the fields directly
+(`plan_generation(kind="image", prompt=…, preset=…)`), the other kinds take the tool's arguments as `request`
+(`plan_generation(kind="compose", request={…})`).
+
+| Tool | plan kind | Call |
+|---|---|---|
+| `generate_image` | image | `{"prompt": "a red teapot on a walnut table, soft morning light", "preset": "landscape"}` |
+| `generate_video` | video | `{"prompt": "slow dolly in, steam rising. Sound: gentle rain, no music.", "reference_job_id": "<image>", "duration_seconds": 5}` |
+| `generate_speech` | speech | `{"text": "안녕하세요, 레드플러그입니다.", "language": "ko", "voice": "Sohee"}` |
+| `generate_music` | music | `{"style": "calm lo-fi instrumental, soft piano", "instrumental": true, "duration_seconds": 30}` |
+| `compose_video` | compose | `{"clips": [{"job_id": "<video>"}, {"job_id": "<image>", "still_seconds": 3}], "narration": [{"job_id": "<speech>"}], "music": {"job_id": "<music>", "volume": 0.25}}` |
+| `mix_audio` | mix | `{"narration": [{"job_id": "<speech>", "at_seconds": 2}], "music": {"job_id": "<music>", "volume": 0.3}, "format": "mp3"}` |
+| `make_subtitles` | subtitle | `{"job_id": "<video>", "style": "auto"}` |
+| `remove_background` | cutout | `{"job_id": "<image>", "background": "#FFFFFF", "crop": true}` |
+| `make_backing` | backing | `{"job_id": "<song>", "semitones": -2}` |
+| `save_singer` | singer | `{"name": "<new singer name>", "songs": [{"job_id": "<song>"}]}` |
+| `change_singer` | cover | `{"job_id": "<song>", "singer": "<saved singer>"}` |
+| `bundle_results` | bundle | `{"job_ids": ["<image>", "<video>"]}` |
+| `retouch_image` | retouch | `{"job_id": "<image>", "prompt": "a small green plant", "box_area": [0.6, 0.1, 0.95, 0.5]}` |
+| `expand_image` | expand | `{"job_id": "<image>", "width": 864, "height": 1536, "anchor": "center"}` |
+| `enhance_video` | enhance | `{"job_id": "<video>", "upscale": "4k", "fps": 48}` |
+| `export_image` | export | `{"job_id": "<image>", "variant": "ai"}` |
+| `remix_job` | plan the source's kind with the changed fields | `{"job_id": "<image>", "changes": {"prompt": "the same teapot at night"}}` |
+| `register_voice` | none | `{"name": "narrator", "from_job_id": "<speech>", "consent": true}` |
+| `upload_file` | none | `{"filename": "photo.jpg"}` |
+
+## Output index (`get_result(job_id, index)`)
+
+| Result | index 0 | Then |
+|---|---|---|
+| Image, video, speech, compose, mix, export, retouch, expand, enhance, upload | the file | — |
+| ace-step music with `count` = n | variation 1 | 1 … n-1: the other variations |
+| yue2 music | the song | 1: `score.abc` (melody and chords, for `score_from_job_id`) |
+| `remove_background` | the PNG | 1: the mask |
+| `make_backing` | the backing | 1: the vocals alone |
+| `change_singer` | the song | 1: the new vocal alone |
+| `save_singer` | a voice sample | the finished job is the singer |
+| `make_subtitles` on a video (`burn_in`, default) | the MP4 with subtitles | 1: SRT, 2: VTT |
+| `make_subtitles` on audio or `burn_in=false` | SRT | 1: VTT |
+| `bundle_results` | the zip (with `manifest.json`) | — |
+
+Tools that take a result (`compose_video` clips, `export_image`, `make_subtitles` …) use index 0 unless you pass `index`.
+
 ## Workflow
 
 1. `server_status` (pass `locale` = the user's language, `ko` or `en`, to every tool).
 2. Read `media_guide` for the kind when the request is not trivial; for finished pieces follow a recipe in `media_guide(kind="workflow")`.
-3. `plan_generation` and apply its advice to the prompt.
+3. `plan_generation` and apply its advice to the prompt. It checks real job ids, so a step that uses a result can be planned only once that job has finished: plan and submit a production step by step, and estimate its total time from `media_catalog` (each profile's `typical_seconds`, else `expected_seconds`).
 4. Submit with a new unique `request_id`. Reuse a `request_id` only to resend the identical request after a network failure.
 5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false), or poll `job_status` every `poll_after_seconds`. Step counts are not overall progress. `job_status` also returns `summary` (engine, speed, size or length, the start of the prompt) and, while running, `estimate.typical_seconds` (median of recent jobs of the same profile, or null): report elapsed time against it, never as a promise. A waiting job has `queue_position` (1-based, the order the server will pick), `start_in_seconds` and `queue_text` (a forecast to pass on); `plan_generation` returns `queue` (when it would start, how many waiting jobs it delays, whether it holds every GPU) — use it to choose, and tell the user the wait for a long job such as h3.
    Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
@@ -69,8 +138,8 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 
 - On failure relay `error.code`, `message` and `guidance`, then stop. Never lower quality, switch models or regenerate automatically; the user decides.
 - An input error (`MCP-REQ-101`) names the `field` and its `guidance` gives the allowed values and the right tool: fix that value and call again; this is not a regeneration.
-- yue2 needs lyrics: on MCP-MUSIC-006 ask the user for the words (or, if they want, draft lyrics and get their approval first). Never invent lyrics and generate without asking.
-- Use LTX (default) for video. Choose Wan 2.2 only when the user asks; it takes far longer (see `media_catalog` kinds.video engines for recent run times) and has no sound.
+- Songs need lyrics: yue2 always (MCP-MUSIC-006), ace-step when instrumental=false (MCP-MUSIC-007). Ask the user for the words (or, if they want, draft lyrics and get their approval first). Never invent lyrics and generate without asking.
+- Video: LTX (default) for most clips; `model="h3"` when quality is worth the wait; `model="wan2.2"` only when the other results do not fit the purpose (it takes far longer, see `media_catalog` kinds.video engines, and has no sound). Always name the model; the server never switches.
 - Keep `speed` standard unless the user asks for faster results or drafts; say that fast output differs from standard.
 - Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`, `:backing`, `:singer`; hand long productions to the `media-producer` agent.
 - An existing result is reused with `list_my_jobs` + `get_result`, never by generating again.
