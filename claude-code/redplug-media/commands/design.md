@@ -1,0 +1,9 @@
+---
+description: Screen design of a web page or app screen: phone and PC photos, a check list and a link to try it
+argument-hint: "<what the screen is for: purpose, audience, sections, the words to show, brand colours; or a path to an .html or .zip>"
+---
+
+Screen design: $ARGUMENTS
+Read `media_guide(kind="design")` (direction, layout, phone, pictures, libraries, checklist). Settle the direction first: purpose, mood, a few colour tokens, one or two typefaces from the built-in libraries; ask the user briefly about anything the request does not say. Make the pictures with `generate_image` and pass them as `assets` (the page loads them as `assets/<name>`). Write one complete HTML document (CSS and scripts inline, no outside addresses) and call `preview_design(html, assets)`. Several files: a zip with index.html at its top, `upload_file`, send it with the returned curl command, then `preview_design(source_job_id)`; an .html or .zip on the computer goes the same way. `wait_for_jobs`, then `get_result`: look at the photos (`meta.role` "shot") and `report.json`. Fix P0 first, change only what changed, and call `preview_design` again with a new `request_id`. When P0 is 0, show the result with `show_results(job_ids=[…])` and give the user `preview.url`. Use `generate_design` only when you cannot write the HTML or the user asks for it (its prompt goes to OpenAI, it takes minutes and has a daily limit per key).
+
+Rules: pass `locale` (the user's language) to every tool; a new `request_id` per job; wait with `wait_for_jobs`. Never imitate another company's brand (make an original design, and say so when asked for "like X"); never put secrets or personal data in a design, since anyone with the preview link can open it. On failure relay the error code, message and guidance and stop: no automatic retries, no lower quality, no model switch.

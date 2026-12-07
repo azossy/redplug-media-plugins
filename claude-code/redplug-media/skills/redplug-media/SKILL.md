@@ -1,6 +1,6 @@
 ---
 name: redplug-media
-description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs, subtitles, background removal, partial edits and outpainting, 4K/smooth video (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리, 자막, 배경 제거, 누끼, 부분 수정, 바깥 넓히기, 영상 4K·부드럽게, 모두 저장)."
+description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs, subtitles, background removal, partial edits and outpainting, 4K/smooth video, and screen designs of web pages and app screens (phone and PC photos, a check list, a preview link) (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리, 자막, 배경 제거, 누끼, 부분 수정, 바깥 넓히기, 영상 4K·부드럽게, 모두 저장, 화면 시안, 웹페이지·앱 화면 디자인)."
 ---
 
 # Redplug Media
@@ -13,7 +13,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 |---|---|
 | Readiness, kinds, engines | `server_status` |
 | Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog` |
-| How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, subtitle, cutout, backing, singer, check, image, video, speech, music |
+| How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, subtitle, cutout, backing, singer, check, image, video, speech, music, design |
 | Check settings and advice without a job or GPU (generate kinds with their fields; compose, mix, subtitle, cutout, backing, singer, cover, bundle, retouch, expand, enhance, export, check with the tool's arguments in `request`) | `plan_generation(kind, ...)` |
 | A file from the user's computer (photo, video, recording) as a job id: get an address, send it with `curl -fsS -T "<path>" "<upload.url>"` | `upload_file` |
 | Image (Qwen Image 2.1 default, about 30 s, exact Korean text; `speed="fast"` = 8-step Turbo, much quicker but a different picture — only when the user wants speed; `model="h3-image"` = MiniMax H3-Image, about 4 MP by default up to 4096 px, 10-40 s, most natural people and products, edits too; `model="ming-image"` = Ming-Image-0.2-Design, about 15 s, design drafts and UI with English text, Korean text comes out wrong, no edits; edit with `reference_job_id`; details in `media_guide(kind="image", topic="models")`) | `generate_image` |
@@ -40,6 +40,8 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Wait until jobs finish (25 s per call by default, up to 50 s with `timeout_seconds`) | `wait_for_jobs` |
 | Progress, results, history (`get_result` also gives `recipe`: the tool and arguments that made the result, seed included) | `job_status`, `jobs_status`, `get_result`, `list_my_jobs`, `cancel_job` |
 | Show results to the user, let them choose (Studio gallery card) | `show_results(job_ids=[...] or recent, title)` |
+| A web page or app screen you wrote, photographed in the server's Chrome at phone and PC size (no GPU): first-screen and full-page photos, a measured check list `report.json` graded P0/P1 (console errors, blocked requests, sideways scrolling, text contrast, tap targets, small text) and `preview.url`, a link people open to try it (30 days). One page as `html` (CSS and scripts inline), or an uploaded `.html`/`.zip` as `source_job_id`; pictures from `generate_image` as `assets` (`assets/<name>` in the page). No network: outside addresses, fetch, form posts, popups and iframes are blocked. Read `media_guide(kind="design")` first | `preview_design` |
+| The server writes the screen instead (OpenAI gpt-6.2-sol, `model="gpt-6.2-astra"` for harder screens; minutes, a daily limit per key, the prompt goes to OpenAI) and photographs it the same way; revise with `source_job_id` + only what to change. Use only when you cannot write the HTML or the user asks | `generate_design` |
 
 Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `shorts`, `music_video`, `podcast_intro`, `slideshow`, `story_video`) and the guides as resources (`guide://redplug-media/<locale>/<kind>`) are also offered.
 
@@ -68,6 +70,7 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `short
 | The same character or product across many pictures and clips | `save_element(name, images=[…])` → its job id in `reference_images` / `reference_job_id` |
 | Work with the user's own file | `upload_file` → `curl -T` → its job id |
 | Everything in one download | `bundle_results` |
+| A web page or app screen design | `media_guide(kind="design")` → pictures with `generate_image` → write the HTML → `preview_design(html, assets)` → fix P0 in `report.json`, change only what changed → `show_results` and hand over `preview.url` |
 
 ## Smallest calls
 
@@ -99,6 +102,8 @@ finished results. `plan_generation` checks a call without a job: generate kinds 
 | `remix_job` | plan the source's kind with the changed fields | `{"job_id": "<image>", "changes": {"prompt": "the same teapot at night"}}` |
 | `register_voice` | none | `{"name": "narrator", "from_job_id": "<speech>", "consent": true}` |
 | `upload_file` | none | `{"filename": "photo.jpg"}` |
+| `preview_design` | none | `{"html": "<!doctype html><html lang=\"en\">…</html>", "assets": [{"job_id": "<image>", "name": "hero.png"}]}` |
+| `generate_design` | none | `{"prompt": "booking page for a small bakery: today's bread, pick-up times, warm and plain", "assets": [{"job_id": "<image>", "name": "hero.png"}]}` |
 
 ## Output index (`get_result(job_id, index)`)
 
@@ -116,6 +121,7 @@ finished results. `plan_generation` checks a call without a job: generate kinds 
 | `bundle_results` | the zip (with `manifest.json`) | — |
 | A check (`check.job_id`, `check_result`) | `check.json` (meta = the report; the result also has `flags`) | 1 …: one frame sheet JPEG per video (`meta.times`) |
 | `save_element` | the first picture | 1 …: the other pictures in the order given |
+| `preview_design`, `generate_design` | the phone first screen (default sizes) | find by `meta.role`: `shot` per size, `shot_full` per size, `shot_action` per click, `report` (`report.json`, meta `p0`/`p1`), `html` (`index.html`), `site` (`site.zip`); every answer also has `preview.url` |
 
 Tools that take a result (`compose_video` clips, `export_image`, `make_subtitles` …) use index 0 unless you pass `index`.
 
@@ -129,15 +135,15 @@ Tools that take a result (`compose_video` clips, `export_image`, `make_subtitles
    Every audio and video result has a `check` (automatic: loudness, gaps, black or frozen frames; narration is also compared with its script). It finishes a few seconds after the job (measured 1-4 s): before you join narrations or clips with `compose_video` / `mix_audio`, wait for their `check.job_id` too and read `flags`; tell the user what was flagged (`media_guide(kind="check")`).
    Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
    A file the user gives you is not a job id: upload it first with `upload_file` (`media_guide(kind="workflow", topic="files")`).
-   Submit jobs that use different GPUs together (image, retouch, expand: GPU 0, h3-image and ming-image also a little of GPU 1; speech, music, export, subtitles, cutout, backing, singer, enhance: GPU 1; video: both; compose, mix and zips: none).
+   Submit jobs that use different GPUs together (image, retouch, expand: GPU 0, h3-image and ming-image also a little of GPU 1; speech, music, export, subtitles, cutout, backing, singer, enhance: GPU 1; video: both; compose, mix, zips and screen designs: none).
 6. `get_result` (one call per output index) returns `download_url` and `sha256`. Download in your shell, verify, and tell the user the saved path:
    `curl -fL -o "<file>" "<download_url>" && shasum -a 256 "<file>"`
    Save into the user's project or `~/Downloads/redplug-media/` unless they named a place. Links stay valid until `expires` (90 days); after that call `get_result` again for a fresh one.
 
 ## Studio card (what the user sees)
 
-In clients with MCP Apps the generation, compose, mix, export, remix, subtitle, cutout, backing, save_singer, change_singer, retouch, expand, enhance and zip tools open a card that follows the job and shows
-the result large; the user can view it full screen, save it (the client asks where), play audio and press "Use this".
+In clients with MCP Apps the generation, compose, mix, export, remix, subtitle, cutout, backing, save_singer, change_singer, retouch, expand, enhance, zip and screen design tools open a card that follows the job and shows
+the result large (a design shows its phone and PC photos side by side with the P0/P1 counts, "Open preview" and save-HTML buttons); the user can view it full screen, save it (the client asks where), play audio and press "Use this".
 The card has no cancel, remix or 4K buttons: do those with the tools when asked. Read `media_guide(kind="overview", topic="studio")`.
 - Show or offer choices with `show_results` (after making options, when asked "show me / which is better", at the end of a production). Every call adds a card, so never call it to check progress.
 - For a multi-step production call `show_project(title, sections)` once right after submitting the jobs; the storyboard fills in by itself. Call it again only when you add sections (e.g. the final compose).
@@ -151,10 +157,11 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 - Songs need lyrics: yue2 always (MCP-MUSIC-006), ace-step when instrumental=false (MCP-MUSIC-007). Ask the user for the words (or, if they want, draft lyrics and get their approval first). Never invent lyrics and generate without asking.
 - Video: LTX (default) for most clips; `model="h3"` when quality is worth the wait; `model="wan2.2"` only when the other results do not fit the purpose (it takes far longer, see `media_catalog` kinds.video engines, and has no sound). Always name the model; the server never switches.
 - Keep `speed` standard unless the user asks for faster results or drafts; say that fast output differs from standard.
-- Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`, `:backing`, `:singer`; hand long productions to the `media-producer` agent.
+- Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`, `:backing`, `:singer`, `:design`; hand long productions to the `media-producer` agent.
 - An existing result is reused with `list_my_jobs` + `get_result`, never by generating again.
 - A check only measures. Never hide its flags: tell the user and ask before remaking a flagged result; never remake it automatically.
 - Voice cloning only for the user's own voice or with the speaker's consent (`register_voice(consent=true)`).
+- Screen designs: never imitate another company's brand (logo, name, wording, its recognisable screens), even when asked "like X" — make an original design and say so. Never put secrets or personal data in a design: anyone with `preview.url` can open it, and `generate_design` sends its prompt to OpenAI.
 
 ## Connection
 
