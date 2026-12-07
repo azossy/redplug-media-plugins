@@ -11,7 +11,7 @@
       "name": "redplug-media",
       "source": "./claude-code/redplug-media",
       "description": "Image, video, 4K export, narration, music, subtitles, background removal, backing tracks, saved singers and screen designs on the private Redplug Media MCP server.",
-      "version": "2.28.0"
+      "version": "2.29.0"
     }
   ]
 }
