@@ -146,6 +146,7 @@ In clients with MCP Apps the generation, compose, mix, export, remix, subtitle, 
 the result large (a design shows its phone and PC photos side by side with the P0/P1 counts, "Open preview" and save-HTML buttons); the user can view it full screen, save it (the client asks where), play audio and press "Use this".
 The card has no cancel, remix or 4K buttons: do those with the tools when asked. Read `media_guide(kind="overview", topic="studio")`.
 - Show or offer choices with `show_results` (after making options, when asked "show me / which is better", at the end of a production). Every call adds a card, so never call it to check progress.
+- The generation card refreshes itself only when the client passes the card's tool calls on; otherwise it stops after a few tries and says so (Claude desktop Code tab, measured 2026-12-07). So once a job the user should see has finished, call `show_results(job_ids=[...])` once: that card carries the results from the start.
 - For a multi-step production call `show_project(title, sections)` once right after submitting the jobs; the storyboard fills in by itself. Call it again only when you add sections (e.g. the final compose).
 - Gallery and storyboard cards have "Save all" (one zip). Pinned results show a pin mark.
 - A user message containing `(job_id: <id>, index: <n>)` (e.g. `이걸로 할게요: … (job_id: …, index: 0)` or `Let's go with this one: …`) is a pick from the card: continue with that result, or ask what to do next; never regenerate it.
