@@ -4,14 +4,14 @@
     "name": "Redplug"
   },
   "metadata": {
-    "description": "Image, video, 4K export, narration, music, subtitles, background removal, backing tracks, saved singers and screen designs on the private Redplug Media MCP server."
+    "description": "Images, video, 4K, narration in new voices, music and sung songs, saved singers, backing tracks, subtitles, background removal and web and mobile screen designs on the private Redplug Media MCP server."
   },
   "plugins": [
     {
       "name": "redplug-media",
       "source": "./claude-code/redplug-media",
-      "description": "Image, video, 4K export, narration, music, subtitles, background removal, backing tracks, saved singers and screen designs on the private Redplug Media MCP server.",
-      "version": "2.29.1"
+      "description": "Images, video, 4K, narration in new voices, music and sung songs, saved singers, backing tracks, subtitles, background removal and web and mobile screen designs on the private Redplug Media MCP server.",
+      "version": "2.30.0"
     }
   ]
 }

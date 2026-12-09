@@ -1,6 +1,6 @@
 ---
 name: redplug-media
-description: "Use for any image, video, narration (text to speech) or music/song generation through the Redplug Media MCP server, and for combining results into finished pieces: product videos, shorts, music videos, slideshows, podcast intros, YouTube thumbnails with 4K export, voice-overs, subtitles, background removal, partial edits and outpainting, 4K/smooth video, and screen designs of web pages and app screens (phone and PC photos, a check list, a preview link) (이미지·영상·나레이션·음악·노래 만들기, 영상 합치기, 쇼츠, 뮤직비디오, 팟캐스트, 썸네일, 4K 내보내기, 제품 영상, 목소리, 자막, 배경 제거, 누끼, 부분 수정, 바깥 넓히기, 영상 4K·부드럽게, 모두 저장, 화면 시안, 웹페이지·앱 화면 디자인)."
+description: "Use for any media made through the Redplug Media MCP server: images (model choice, edits, partial repaint, outpainting, background removal, 4K export), video clips (model choice, sound, continued scenes, 4K/smooth), narration (text to speech) and new voices made from a description or a consented recording, music and songs sung from lyrics, saved singers singing other songs, backing tracks, subtitles, joining results into product videos, shorts, music videos, slideshows and podcasts, screen designs of web pages and mobile app screens (phone and PC photos, a check list, a preview link), saved characters and products reused across scenes, and result checks (이미지·영상·나레이션·목소리 만들기·음악·노래·가수 저장·다른 노래 부르기·반주·자막·누끼·부분 수정·바깥 넓히기·4K·영상 합치기·쇼츠·뮤직비디오·팟캐스트·썸네일·제품 영상·화면 시안·웹페이지·모바일 앱 화면·캐릭터·제품 저장·결과 점검·모두 저장)."
 ---
 
 # Redplug Media
@@ -158,7 +158,7 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 - Songs need lyrics: yue2 always (MCP-MUSIC-006), ace-step when instrumental=false (MCP-MUSIC-007). Ask the user for the words (or, if they want, draft lyrics and get their approval first). Never invent lyrics and generate without asking.
 - Video: LTX (default) for most clips; `model="h3"` when quality is worth the wait; `model="wan2.2"` only when the other results do not fit the purpose (it takes far longer, see `media_catalog` kinds.video engines, and has no sound). Always name the model; the server never switches.
 - Keep `speed` standard unless the user asks for faster results or drafts; say that fast output differs from standard.
-- Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`, `:backing`, `:singer`, `:design`; hand long productions to the `media-producer` agent.
+- Claude Code plugin: recipe commands `/redplug-media:status`, `:product-video`, `:shorts`, `:music-video`, `:podcast`, `:slideshow`, `:story`, `:image`, `:video`, `:subtitles`, `:cutout`, `:backing`, `:singer`, `:music`, `:voice`, `:design`; hand long productions to the `media-producer` agent.
 - An existing result is reused with `list_my_jobs` + `get_result`, never by generating again.
 - A check only measures. Never hide its flags: tell the user and ask before remaking a flagged result; never remake it automatically.
 - Voice cloning only for the user's own voice or with the speaker's consent (`register_voice(consent=true)`).
