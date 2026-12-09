@@ -11,7 +11,7 @@
       "name": "redplug-media",
       "source": "./claude-code/redplug-media",
       "description": "Images, video, 4K, narration in new voices, music and sung songs, saved singers, backing tracks, subtitles, background removal and web and mobile screen designs on the private Redplug Media MCP server.",
-      "version": "2.30.0"
+      "version": "2.31.0"
     }
   ]
 }

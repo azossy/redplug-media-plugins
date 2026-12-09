@@ -164,6 +164,18 @@ The card has no cancel, remix or 4K buttons: do those with the tools when asked.
 - Voice cloning only for the user's own voice or with the speaker's consent (`register_voice(consent=true)`).
 - Screen designs: never imitate another company's brand (logo, name, wording, its recognisable screens), even when asked "like X" — make an original design and say so. Never put secrets or personal data in a design: anyone with `preview.url` can open it, and `generate_design` sends its prompt to OpenAI.
 
+## Plugin updates
+
+The plugin tells the server its version. When a newer one is published, the first line of the server's instructions
+starts with a notice and `server_status` returns `plugin.update_available: true` with `plugin.update.<your app>`:
+`command` (updates it now), `automatic` (how new versions arrive by themselves) and `apply` (what makes the app use it).
+- Tell the user in one line, then update it yourself: run `command` in your shell (Claude Code: also turn automatic
+  updates on as `automatic` says if they are off; Codex fetches new versions at every start, so `command` saves a
+  second restart). No `command` (Gemini CLI, OpenClaw): set it up again as `plugin.setup` describes.
+- Always tell the user that the new version is used only after the app restarts (`apply`; Claude Code: or
+  `/reload-plugins`). Finish the current task first; the old version keeps working until then.
+- `update_available: false` means up to date; `null` means the server cannot tell (say nothing).
+
 ## Connection
 
 If the tools are missing or return `MCP-AUTH-*`, the connection key is missing or wrong. The plugins read it from the

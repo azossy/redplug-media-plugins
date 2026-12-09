@@ -24,4 +24,6 @@ A web page or app screen design (a landing page for the product, a booking scree
 
 Files the user gives (photos, footage, recordings) are not job ids: upload each with `upload_file` and send it with the returned curl command, then use the new job ids.
 
+If `server_status` says `plugin.update_available: true`, include its `plugin.message` and `plugin.update` in your final report so the main agent can update the plugin and tell the user that the app must restart to use it; do not update it yourself in the middle of a production.
+
 Rules: pass `locale` (the user's language) to every tool. On any failure relay the error code, message and guidance and stop; never retry automatically, lower quality or switch models. Ask the user before choices that change the result (length, style, voice) when the request does not say. Never print or store the connection key.

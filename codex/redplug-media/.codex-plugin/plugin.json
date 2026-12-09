@@ -1,6 +1,6 @@
 {
   "name": "redplug-media",
-  "version": "2.30.0",
+  "version": "2.31.0",
   "description": "개인용 Redplug Media MCP 서버의 이미지·영상·4K, 나레이션과 새 목소리, 음악과 노래, 가수 저장, 반주, 자막, 배경 제거, 웹·모바일 화면 시안.",
   "author": {
     "name": "Redplug"
