@@ -4,7 +4,7 @@
       "url": "https://ai.redplug.co.kr/v2/mcp",
       "bearer_token_env_var": "REDPLUG_MEDIA_KEY",
       "http_headers": {
-        "X-Redplug-Plugin": "codex/2.31.0"
+        "X-Redplug-Plugin": "codex/2.32.0"
       }
     }
   }
