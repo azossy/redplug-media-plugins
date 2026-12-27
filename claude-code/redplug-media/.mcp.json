@@ -5,7 +5,7 @@
       "url": "https://ai.redplug.co.kr/v2/mcp",
       "headers": {
         "Authorization": "Bearer ${REDPLUG_MEDIA_KEY:-${user_config.connection_key}}",
-        "X-Redplug-Plugin": "claude-code/2.32.0"
+        "X-Redplug-Plugin": "claude-code/2.33.0"
       }
     }
   }
