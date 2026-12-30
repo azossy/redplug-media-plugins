@@ -12,7 +12,7 @@ A private MCP server (`https://ai.redplug.co.kr/v2/mcp`) on two RTX 3090 GPUs. U
 | Need | Tool |
 |---|---|
 | Readiness, kinds, engines | `server_status` |
-| Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog` |
+| Limits, presets, recent run times as JSON (plan multi-step work with it) | `media_catalog(kind="video")`: one kind at a time; the whole catalog is about 26 KB |
 | How to write prompts, settings, recipes | `media_guide(kind, topic)` — kinds: overview, workflow, compose, subtitle, cutout, backing, singer, check, image, video, speech, music, design |
 | Check settings and advice without a job or GPU (generate kinds with their fields; compose, mix, subtitle, cutout, backing, singer, cover, bundle, retouch, expand, enhance, export, check with the tool's arguments in `request`) | `plan_generation(kind, ...)` |
 | A file from the user's computer (photo, video, recording) as a job id: get an address, send it with `curl -fsS -T "<path>" "<upload.url>"` | `upload_file` |
@@ -59,7 +59,7 @@ Prompt templates (`image`, `video`, `narration`, `song`, `product_video`, `short
 | A 4K still | `export_image` (16:9, or within 0.5% of it); other shapes: make them large with `model="h3-image"` (up to 4096 px) |
 | A 4K or smoother video | `enhance_video(upscale="4k", fps=…)` |
 | Korean narration in a voice other than Sohee (the only Korean preset, female; `list_voices` shows `gender`) | `generate_speech(voice_description="A Korean man in his 30s, low calm baritone…", language="ko")` → `register_voice(from_job_id, consent=true)` → `voice=<name>` for every paragraph. Write the description in English: Korean descriptions did not set the gender (`media_guide(kind="speech", topic="design-clone")`) |
-| A song with singing | Lyrics from the user (or a draft they approved) → `generate_music(lyrics=…, instrumental=false)`; background music → `instrumental=true` |
+| A song with singing | Lyrics from the user (or a draft they approved) → `generate_music(lyrics=…, instrumental=false)`; background music → `instrumental=true`. `engine="yue2"` (always sung) refuses `instrumental`, `bpm`, `keyscale`, `count`, `duration_seconds` and `timesignature`: leave them out, put the tempo in `style` |
 | A backing track, karaoke, another key | `make_backing(semitones=…)` |
 | Their saved singer on another song | `save_singer` once → `change_singer` |
 | A finished video from clips, narration and music | `compose_video`; audio only: `mix_audio` |
@@ -82,7 +82,7 @@ finished results. `plan_generation` checks a call without a job: generate kinds 
 | Tool | plan kind | Call |
 |---|---|---|
 | `generate_image` | image | `{"prompt": "a red teapot on a walnut table, soft morning light", "preset": "landscape"}` |
-| `generate_video` | video | `{"prompt": "slow dolly in, steam rising. Sound: gentle rain, no music.", "reference_job_id": "<image>", "duration_seconds": 5}` |
+| `generate_video` | video | `{"prompt": "slow dolly in, steam rising. Sound: gentle rain, no music.", "model": "ltx2.5", "reference_job_id": "<image>", "duration_seconds": 5}` |
 | `generate_speech` | speech | `{"text": "안녕하세요, 레드플러그입니다.", "language": "ko", "voice": "Sohee"}` |
 | `generate_music` | music | `{"style": "calm lo-fi instrumental, soft piano", "instrumental": true, "duration_seconds": 30}` |
 | `compose_video` | compose | `{"clips": [{"job_id": "<video>"}, {"job_id": "<image>", "still_seconds": 3}], "narration": [{"job_id": "<speech>"}], "music": {"job_id": "<music>", "volume": 0.25}}` |
@@ -128,11 +128,11 @@ Tools that take a result (`compose_video` clips, `export_image`, `make_subtitles
 ## Workflow
 
 1. `server_status` (pass `locale` = the user's language, `ko` or `en`, to every tool).
-2. Read `media_guide` for the kind when the request is not trivial; for finished pieces follow a recipe in `media_guide(kind="workflow")`.
+2. Read `media_guide(kind=…)` when the request is not trivial: it answers with the basics and lists the topics to read next; for finished pieces follow a recipe in `media_guide(kind="workflow")`.
 3. `plan_generation` and apply its advice to the prompt. It checks real job ids, so a step that uses a result can be planned only once that job has finished: plan and submit a production step by step, and estimate its total time from `media_catalog` (each profile's `typical_seconds`, else `expected_seconds`).
 4. Submit with a new unique `request_id`. Reuse a `request_id` only to resend the identical request after a network failure.
-5. `wait_for_jobs(job_ids=[...])` until `done` (call again while false); `job_status` is for a single look. The number of your jobs that can wait or run at once is limited (`media_catalog`: `limits.pending_jobs_per_owner`): for a larger batch, use `wait_for_jobs(until="any")` and submit the next one each time a job finishes. Step counts are not overall progress. `job_status` also returns `summary` (engine, speed, size or length, the start of the prompt) and, while running, `estimate.typical_seconds` (median of recent jobs of the same profile, or the configured expectation marked `basis: "configured"`): report elapsed time against it, never as a promise. A waiting job has `queue_position` (1-based, the order the server will pick), `start_in_seconds` and `queue_text` (a forecast to pass on); `plan_generation` returns `queue` (when it would start, how many waiting jobs it delays, whether it holds every GPU) — use it to choose, and tell the user the wait for a long job such as h3.
-   Every audio and video result has a `check` (automatic: loudness, gaps, black or frozen frames; narration is also compared with its script). It finishes a few seconds after the job (measured 1-4 s): before you join narrations or clips with `compose_video` / `mix_audio`, wait for their `check.job_id` too and read `flags`; tell the user what was flagged (`media_guide(kind="check")`).
+5. `wait_for_jobs(job_ids=[...], timeout_seconds=50)` until `done` (call again while false; 50 is the longest wait per call and needs half the calls of the default 25); `job_status` is for a single look. The number of your jobs that can wait or run at once is limited (`media_catalog`: `limits.pending_jobs_per_owner`): for a larger batch, use `wait_for_jobs(until="any")` and submit the next one each time a job finishes. Step counts are not overall progress. `job_status` also returns `summary` (engine, speed, size or length, the start of the prompt) and, while running, `estimate.typical_seconds` (median of recent jobs of the same profile, or the configured expectation marked `basis: "configured"`): report elapsed time against it, never as a promise. A waiting job has `queue_position` (1-based, the order the server will pick), `start_in_seconds` and `queue_text` (a forecast to pass on); `plan_generation` returns `queue` (when it would start, how many waiting jobs it delays, whether it holds every GPU) — use it to choose, and tell the user the wait for a long job such as h3.
+   Every audio and video result has a `check` (automatic: loudness, gaps, black or frozen frames; narration is also compared with its script). It finishes a few seconds after the job (measured: up to 5 s for narration, about 1 s for a short clip): before you join narrations or clips with `compose_video` / `mix_audio`, wait for their `check.job_id` too and read `flags`; tell the user what was flagged (`media_guide(kind="check")`).
    Pass results to the next tool by `job_id` (compose_video, mix_audio, export_image, reference_job_id); no download needed in between.
    A file the user gives you is not a job id: upload it first with `upload_file` (`media_guide(kind="workflow", topic="files")`).
    Submit jobs that use different GPUs together (image, retouch, expand: GPU 0, h3-image and ming-image also a little of GPU 1; speech, music, export, subtitles, cutout, backing, singer, enhance: GPU 1; video: both; compose, mix, zips and screen designs: none).

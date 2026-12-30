@@ -3,7 +3,7 @@
 Images, video, 4K, narration in new voices, music and sung songs, saved singers, backing tracks, subtitles, background removal and web and mobile screen designs on the private Redplug Media MCP server.
 개인용 Redplug Media MCP 서버의 이미지·영상·4K, 나레이션과 새 목소리, 음악과 노래, 가수 저장, 반주, 자막, 배경 제거, 웹·모바일 화면 시안.
 
-Version 2.33.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
+Version 2.34.0. Setup guide for people and AI agents: https://www.redplug.co.kr/plugin-service/
 Machine-readable setup: https://www.redplug.co.kr/downloads/redplug-media/v2/agent-setup.json
 
 Get a connection key at https://www.redplug.co.kr/plugin-service/#key (anyone, any number of times) and put it in the environment variable `REDPLUG_MEDIA_KEY`
